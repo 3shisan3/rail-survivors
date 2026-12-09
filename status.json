@@ -1,15 +1,16 @@
 {
   "id": "rail-survivors",
   "name": "废土列车",
-  "phase": "P0",
-  "milestone": "项目初始化：废土列车立项（B 轨成立——终局预估命中 0.0 第 3、4 条）",
+  "version": "v0.2.0",
+  "phase": "P2",
+  "milestone": "完成 P0 可玩骨架与 P1 完整循环：3 个废土区段（荒原/隧道/雪原）5波+首领、车顶拖拽拼装炮台与南北射界约束、11套CC0真实素材分包懒加载、最高分持久化、暂停静音与首次引导",
   "repo": "https://github.com/3shisan3/rail-survivors",
   "url": "https://3shisan3.github.io/rail-survivors/",
-  "deploy_status": "live",
-  "next_step": "P0 可玩骨架：列车沿铁轨自动前进、两侧刷怪、击杀掉落零件可拖到车顶拼成炮台自动开火，第一段能从开局玩到结算",
+  "deploy_status": "ok",
+  "next_step": "P2 打磨与移动端：390×844/844×390 全量触控完整打通一局、同屏 ≥50 敌人 45fps 性能压测、新手引导与视觉反馈动效强化、切后台/连点/快速重开/键鼠混用边界加固",
   "blocked": false,
   "blocked_reason": "",
-  "updated_at": "2026-12-09T21:41:28+08:00",
+  "updated_at": "2026-12-10T00:55:30+08:00",
   "workload": "L",
-  "lane_reason": "命中 0.0 第 3、4 条（按终局预期，量测口径同 ops/measure-game-footprint.py）：8–10 种敌人多帧动画 + 4 个角色 + 12 种炮台零件 + 弹幕与爆炸特效 + 音效/BGM 包，子集取自共享库 CC0 包（tiny-dungeon/tiny-battle/pixel-platformer/sci-fi-rts/sokoban/ui-pack/fantasy-ui-borders/interface-sounds/rpg-audio/8bit-sfx），终局素材预估 1.5–4MB（参照 abyss-foundry 实测 8.59MB）、整页 >1MB 且需按资源分包懒加载"
+  "lane_reason": "命中 0.0 第 3、4 条（实测运行时 1.02MB：素材 941KB/96文件 + 源码 127KB/17文件，按 core/segment1/segment2/segment3/audio 分包懒加载）"
 }
