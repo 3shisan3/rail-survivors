@@ -2,90 +2,269 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>废土列车 — 施工中</title>
-  <style>
-    :root {
-      color-scheme: dark;
-      --bg: #0f172a;
-      --card: #1e293b;
-      --border: #334155;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --accent: #38bdf8;
-    }
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-    body {
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 24px;
-      background: radial-gradient(circle at top, #1e293b 0%, var(--bg) 70%);
-      color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
-      line-height: 1.6;
-    }
-    .card {
-      width: 100%;
-      max-width: 520px;
-      padding: 32px 28px;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
-      text-align: center;
-    }
-    .badge {
-      display: inline-block;
-      margin-bottom: 14px;
-      padding: 4px 12px;
-      font-size: 12px;
-      font-weight: 600;
-      letter-spacing: 0.06em;
-      color: var(--accent);
-      background: rgba(56, 189, 248, 0.12);
-      border: 1px solid rgba(56, 189, 248, 0.3);
-      border-radius: 999px;
-    }
-    h1 {
-      font-size: 28px;
-      margin-bottom: 12px;
-    }
-    .desc {
-      color: #cbd5e1;
-      font-size: 15px;
-      margin-bottom: 20px;
-    }
-    .notice {
-      padding: 14px 16px;
-      background: rgba(15, 23, 42, 0.65);
-      border: 1px dashed var(--border);
-      border-radius: 10px;
-      color: var(--muted);
-      font-size: 13px;
-      text-align: left;
-    }
-    .meta {
-      margin-top: 20px;
-      font-size: 12px;
-      color: var(--muted);
-    }
-  </style>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>废土列车 — 车顶建造幸存者</title>
+  <link rel="preload" as="image" href="./assets/core/btn_green.png">
+  <link rel="stylesheet" href="./styles/main.css">
 </head>
 <body>
-  <main class="card">
-    <span class="badge">P0 准备中</span>
-    <h1>废土列车 施工中</h1>
-    <p class="desc">废土列车幸存者：护着一列破车在铁轨上前进，两侧不断刷怪，击杀掉落的零件可即时拼成车顶炮台自动开火，局内建造而非纯数值升级</p>
-    <div class="notice">
-      当前页面为项目初始化占位页，用于验证仓库与 GitHub Pages 部署链路；后续将在 <strong>P0 可玩骨架</strong> 阶段被真实游戏页面与入口逻辑替换。
-    </div>
-    <p class="meta">项目 ID：rail-survivors · 技术栈：HTML5 / Canvas / 待定 · 初始化日期：2026-12-09</p>
-  </main>
+  <div id="app" class="app-shell">
+    <!-- 主游戏画布 -->
+    <canvas id="gameCanvas" aria-label="废土列车主战场"></canvas>
+
+    <!-- 顶部 HUD（对局中显示） -->
+    <header id="hudTop" class="hud-top hidden">
+      <div class="hud-group hud-hull">
+        <img src="./assets/core/icon_heart.png" alt="耐久" class="hud-icon pixel-img">
+        <div class="bar-wrap">
+          <div class="bar-label">
+            <span>车体耐久</span>
+            <strong id="hudHullText">200 / 200</strong>
+          </div>
+          <div class="bar-track">
+            <div id="hudHullFill" class="bar-fill hull-fill" style="width:100%"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hud-group hud-wave">
+        <div class="wave-meta">
+          <span id="hudSegmentName" class="seg-tag">第1段 · 焦土荒原</span>
+          <strong id="hudWaveText">第 1 / 5 波</strong>
+        </div>
+        <div class="bar-track thin-track">
+          <div id="hudProgressFill" class="bar-fill prog-fill" style="width:0%"></div>
+        </div>
+      </div>
+
+      <div class="hud-group hud-score">
+        <div class="stat-pill">
+          <span class="stat-k">得分</span>
+          <strong id="score">0</strong>
+        </div>
+        <div class="stat-pill hide-xs">
+          <span class="stat-k">最高</span>
+          <strong id="bestScore">0</strong>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-k">炮台</span>
+          <strong id="hudTurretCount">1/10</strong>
+        </div>
+      </div>
+
+      <div class="hud-actions">
+        <button id="btnGuide" class="icon-btn" type="button" title="玩法说明" aria-label="玩法说明">
+          <img src="./assets/core/icon_info.png" alt="说明">
+        </button>
+        <button id="btnMute" class="icon-btn" type="button" title="静音切换 (M)" aria-label="静音切换">
+          <img id="iconMute" src="./assets/core/icon_audio_on.png" alt="声音">
+        </button>
+        <button id="btnPause" class="icon-btn" type="button" title="暂停/继续 (P)" aria-label="暂停">
+          <img id="iconPause" src="./assets/core/icon_pause.png" alt="暂停">
+        </button>
+      </div>
+    </header>
+
+    <!-- 战场上方轻提示条（来向警报 / 首次建造引导） -->
+    <div id="bannerToast" class="banner-toast hidden" role="status" aria-live="polite"></div>
+
+    <!-- 底部零件托盘（对局中显示，支持直接拖到车顶或点选后点炮位） -->
+    <footer id="partsDock" class="parts-dock hidden">
+      <div class="dock-hint" id="dockHint">拖动零件到车顶格即时拼装 · 同类叠加升级 · 拖动炮台可换位</div>
+      <div class="dock-cards" id="dockCards">
+        <button class="part-card" data-part="rapid" type="button" aria-label="速射机炮零件">
+          <img src="./assets/core/crate_rapid.png" alt="速射零件" class="part-sprite">
+          <div class="part-info">
+            <span class="part-name">速射机炮</span>
+            <span class="part-sub">高速精准 · 对空</span>
+          </div>
+          <span class="part-count" id="countRapid">0</span>
+        </button>
+        <button class="part-card" data-part="scatter" type="button" aria-label="散射霰弹炮零件">
+          <img src="./assets/core/crate_scatter.png" alt="散射零件" class="part-sprite">
+          <div class="part-info">
+            <span class="part-name">散射霰弹</span>
+            <span class="part-sub">5发扇面 · 清群</span>
+          </div>
+          <span class="part-count" id="countScatter">0</span>
+        </button>
+        <button class="part-card" data-part="aoe" type="button" aria-label="脉冲范围炮零件">
+          <img src="./assets/core/crate_aoe.png" alt="脉冲零件" class="part-sprite">
+          <div class="part-info">
+            <span class="part-name">脉冲重炮</span>
+            <span class="part-sub">范围爆破 · 破甲</span>
+          </div>
+          <span class="part-count" id="countAoe">0</span>
+        </button>
+        <button class="part-card part-repair" data-part="repair" type="button" aria-label="车体修复组件">
+          <img src="./assets/core/crate_repair.png" alt="修复组件" class="part-sprite">
+          <div class="part-info">
+            <span class="part-name">应急焊修</span>
+            <span class="part-sub">拖至车厢 +35耐久</span>
+          </div>
+          <span class="part-count" id="countRepair">0</span>
+        </button>
+      </div>
+    </footer>
+
+    <!-- 开始界面 -->
+    <section id="screenStart" class="overlay-screen">
+      <div class="panel-card start-card">
+        <div class="title-row">
+          <img src="./assets/core/train_engine.png" alt="废土机车" class="hero-sprite">
+          <div>
+            <span class="ver-badge" id="versionTag">v0.2.0 · B轨独立版</span>
+            <h1>废土列车</h1>
+            <p class="subtitle">铁轨狂飙 · 车顶即建即战</p>
+          </div>
+        </div>
+
+        <p class="lead-desc">
+          护送装甲列车穿越废土铁轨。击杀两侧来袭敌群掉落零件，<strong>直接拖到车顶炮位拼成炮台</strong>自动开火——上侧炮位封锁北翼、下侧炮位封锁南翼，随时拖拽换位与同类叠升！
+        </p>
+
+        <div class="turret-preview-grid">
+          <div class="mini-card">
+            <img src="./assets/core/turret_rapid.png" alt="速射机炮">
+            <strong>速射机炮</strong>
+            <span>高速点杀 / 拦截飞行</span>
+          </div>
+          <div class="mini-card">
+            <img src="./assets/core/turret_scatter.png" alt="散射霰弹">
+            <strong>散射霰弹</strong>
+            <span>扇面齐射 / 击退冲撞</span>
+          </div>
+          <div class="mini-card">
+            <img src="./assets/core/turret_aoe.png" alt="脉冲重炮">
+            <strong>脉冲重炮</strong>
+            <span>远程溅射 / 轰碎炮兵</span>
+          </div>
+        </div>
+
+        <div class="segment-picker" id="segmentPicker">
+          <button class="seg-btn active" data-seg="0" type="button">
+            <strong>① 焦土荒原</strong>
+            <span>标准车速 · 5波+首领</span>
+          </button>
+          <button class="seg-btn" data-seg="1" type="button">
+            <strong>② 幽暗隧道</strong>
+            <span>极速潜行 · 毒蛛翼蝠</span>
+          </button>
+          <button class="seg-btn" data-seg="2" type="button">
+            <strong>③ 永冻雪原</strong>
+            <span>暴雪强袭 · 冰甲重坦</span>
+          </button>
+        </div>
+
+        <div class="start-stats">
+          <span><img src="./assets/core/icon_trophy.png" alt="最高分" class="inline-icon"> 最高分：<strong id="startBestScore">0</strong></span>
+          <span><img src="./assets/core/icon_target.png" alt="击杀" class="inline-icon"> 累计击杀：<strong id="startTotalKills">0</strong></span>
+        </div>
+
+        <div class="btn-row">
+          <button id="btnStart" class="game-btn btn-primary" type="button">
+            <img src="./assets/core/icon_play.png" alt=""> 发车突围
+          </button>
+          <button id="btnStartRules" class="game-btn btn-secondary" type="button">
+            <img src="./assets/core/icon_info.png" alt=""> 建造指南
+          </button>
+        </div>
+        <p id="loadStatus" class="load-status">资源包就绪</p>
+      </div>
+    </section>
+
+    <!-- 首次引导 / 玩法说明弹窗 -->
+    <section id="screenRules" class="overlay-screen hidden">
+      <div class="panel-card rules-card">
+        <h2>车顶建造指南</h2>
+        <ul class="rules-list">
+          <li>
+            <img src="./assets/core/part_rapid.png" alt="">
+            <div><strong>拖拽拼装即战力</strong>：击杀敌人会掉落蓝/琥珀/红/绿零件。直接拖动战场零件或底部托盘零件到车顶空位，立即建成自动炮台（也支持点击零件再点击炮位）。</div>
+          </li>
+          <li>
+            <img src="./assets/core/slot_hover.png" alt="">
+            <div><strong>车厢结构与射界约束</strong>：上排炮位主射上方来敌，下排炮位主射下方来敌！中段平车 <strong>+15%射速</strong>，前导机车 <strong>+20%伤害</strong>。随时拖拽已建炮台到另一侧空位换防。</div>
+          </li>
+          <li>
+            <img src="./assets/core/turret_aoe.png" alt="">
+            <div><strong>同类叠升与应急焊修</strong>：将相同零件拖到已有炮台上可立即强化至 Lv.2 / Lv.3；绿色焊修件拖到车厢立即恢复 +35 车体耐久。</div>
+          </li>
+          <li>
+            <img src="./assets/core/icon_warning.png" alt="">
+            <div><strong>胜负判定</strong>：守住车体耐久 > 0 并撑过每段 5 波进攻（含段末首领战）即通关；耐久归零则列车损毁，可一键重开。快捷键：1-4 选零件、P 暂停、M 静音。</div>
+          </li>
+        </ul>
+        <div class="btn-row">
+          <button id="btnCloseRules" class="game-btn btn-primary" type="button">明白，开始护车</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 暂停弹窗 -->
+    <section id="screenPause" class="overlay-screen hidden">
+      <div class="panel-card compact-card">
+        <h2>列车已暂停</h2>
+        <p class="subtitle" id="pauseSubtitle">切回战场继续指挥炮台</p>
+        <div class="btn-row vertical-btns">
+          <button id="btnResume" class="game-btn btn-primary" type="button">
+            <img src="./assets/core/icon_play.png" alt=""> 继续前进
+          </button>
+          <button id="btnPauseRestart" class="game-btn btn-secondary" type="button">
+            <img src="./assets/core/icon_restart.png" alt=""> 重新开局
+          </button>
+          <button id="btnPauseHome" class="game-btn btn-ghost" type="button">返回发车站</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 结算界面（区段通关 / 全线胜利 / 列车损毁） -->
+    <section id="screenResult" class="overlay-screen hidden">
+      <div class="panel-card result-card">
+        <span id="resultBadge" class="ver-badge">区段结算</span>
+        <h2 id="resultTitle">第1段 突围成功！</h2>
+        <p id="resultDesc" class="lead-desc">列车已冲出焦土荒原，车顶火力完好。</p>
+
+        <div class="result-grid">
+          <div class="res-box">
+            <span>本局得分</span>
+            <strong id="resScore">0</strong>
+          </div>
+          <div class="res-box">
+            <span>历史最高</span>
+            <strong id="resBest">0</strong>
+          </div>
+          <div class="res-box">
+            <span>击杀敌军</span>
+            <strong id="resKills">0</strong>
+          </div>
+          <div class="res-box">
+            <span>建成炮台</span>
+            <strong id="resBuilt">0</strong>
+          </div>
+          <div class="res-box">
+            <span>到达波次</span>
+            <strong id="resWave">1/5</strong>
+          </div>
+          <div class="res-box">
+            <span>剩余耐久</span>
+            <strong id="resHull">0%</strong>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button id="btnNextSegment" class="game-btn btn-success hidden" type="button">
+            <img src="./assets/core/icon_play.png" alt=""> 驶入下一段
+          </button>
+          <button id="btnRestart" class="game-btn btn-primary" type="button">
+            <img src="./assets/core/icon_restart.png" alt=""> 再来一局
+          </button>
+          <button id="btnResultHome" class="game-btn btn-secondary" type="button">返回首页</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script type="module" src="./src/main.js"></script>
 </body>
 </html>
