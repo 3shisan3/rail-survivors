@@ -1,6 +1,6 @@
 // src/config.js — 核心常量、炮台数值、车厢结构与敌人原型配置
 
-export const GAME_VERSION = 'v0.3.0';
+export const GAME_VERSION = 'v1.0.0';
 
 // 逻辑战场坐标（中心为列车中段车厢，自动按屏幕比例适配竖屏/横屏/桌面）
 export const WORLD_W = 960;
