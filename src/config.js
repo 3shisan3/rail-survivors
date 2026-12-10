@@ -1,6 +1,6 @@
 // src/config.js — 核心常量、炮台数值、车厢结构与敌人原型配置
 
-export const GAME_VERSION = 'v0.2.0';
+export const GAME_VERSION = 'v0.3.0';
 
 // 逻辑战场坐标（中心为列车中段车厢，自动按屏幕比例适配竖屏/横屏/桌面）
 export const WORLD_W = 960;
@@ -10,6 +10,12 @@ export const TRACK_Y = WORLD_H * 0.5;
 export const MAX_HULL_HP = 220;
 export const REPAIR_AMOUNT = 35;
 export const MAX_PART_STACK = 9;
+
+// 性能预算上限（保障同屏 ≥50 敌人 + 弹幕稳定 45fps+）
+export const MAX_PARTICLES = 180;
+export const MAX_FLOATING_TEXTS = 36;
+export const MAX_SHOCKWAVES = 24;
+export const MAX_PROJECTILES = 260;
 
 // 3 节装甲车厢：每节车厢有明确的结构加成与上/下翼炮位射界约束
 export const TRAIN_CARS = [
@@ -72,6 +78,7 @@ export const TURRET_DEFS = {
   rapid: {
     id: 'rapid',
     name: '速射机炮',
+    role: '高速点杀 · 防空伤害 +30%',
     color: '#38bdf8',
     sprite: 'core:turret_rapid',
     partSprite: 'core:part_rapid',
@@ -89,6 +96,7 @@ export const TURRET_DEFS = {
   scatter: {
     id: 'scatter',
     name: '散射霰弹',
+    role: '扇面齐射 · 近距强击退',
     color: '#f59e0b',
     sprite: 'core:turret_scatter',
     partSprite: 'core:part_scatter',
@@ -106,6 +114,7 @@ export const TURRET_DEFS = {
   aoe: {
     id: 'aoe',
     name: '脉冲重炮',
+    role: '远程溅射 · 优先轰击重甲与首领',
     color: '#ef4444',
     sprite: 'core:turret_aoe',
     partSprite: 'core:part_aoe',

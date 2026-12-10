@@ -27,15 +27,18 @@ html, body {
   background: var(--bg-deep);
   color: var(--text);
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  overscroll-behavior: none;
 }
 
 .app-shell {
   position: relative;
   width: 100vw;
+  max-width: 100%;
   height: 100vh;
   height: 100dvh;
   overflow: hidden;
   background: #1b1410;
+  touch-action: none;
 }
 
 #gameCanvas {
@@ -243,6 +246,265 @@ html, body {
   border-color: var(--danger);
   color: #fecaca;
   background: rgba(65, 16, 16, 0.92);
+  animation: dangerPulse 0.9s ease-in-out infinite alternate;
+}
+
+.banner-toast:not(.hidden) {
+  animation: toastSlide 0.22s ease-out;
+}
+
+.banner-toast.alert-danger:not(.hidden) {
+  animation: toastSlide 0.22s ease-out, dangerPulse 0.9s ease-in-out 0.22s infinite alternate;
+}
+
+/* --- HUD Hull Feedback --- */
+.hud-hull.hull-hit .bar-track {
+  border-color: #ef4444;
+  box-shadow: 0 0 10px rgba(239, 68, 68, 0.7);
+}
+
+.hud-hull.hull-heal .bar-track {
+  border-color: #22c55e;
+  box-shadow: 0 0 10px rgba(34, 197, 94, 0.75);
+}
+
+.hud-hull.hull-low .bar-track {
+  border-color: rgba(239, 68, 68, 0.9);
+  animation: dangerPulse 0.75s ease-in-out infinite alternate;
+}
+
+/* --- Live Interactive Coach Banner --- */
+.coach-banner {
+  position: absolute;
+  bottom: 92px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 23;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: min(94vw, 520px);
+  padding: 6px 10px 6px 12px;
+  border-radius: 12px;
+  background: rgba(24, 18, 13, 0.94);
+  border: 1.5px solid var(--amber);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.52), 0 0 0 2px rgba(245, 158, 11, 0.16);
+  pointer-events: auto;
+  animation: coachPulse 1.8s ease-in-out infinite alternate;
+}
+
+.coach-icon {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.7));
+}
+
+.coach-text {
+  font-size: 12px;
+  line-height: 1.35;
+  color: #fef3c7;
+  font-weight: 600;
+}
+
+.coach-close {
+  flex-shrink: 0;
+  min-width: 44px;
+  min-height: 28px;
+  padding: 3px 9px;
+  border-radius: 7px;
+  border: 1px solid rgba(251, 191, 36, 0.5);
+  background: rgba(245, 158, 11, 0.18);
+  color: #fde68a;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.coach-close:active {
+  transform: scale(0.95);
+}
+
+/* --- Long-Press / Right-Click Inspect Popover --- */
+.inspect-card {
+  position: absolute;
+  z-index: 32;
+  width: min(260px, calc(100vw - 20px));
+  padding: 10px 11px;
+  border-radius: 12px;
+  background: rgba(20, 16, 14, 0.96);
+  border: 1.5px solid var(--amber);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
+  pointer-events: auto;
+  animation: popIn 0.16s ease-out;
+}
+
+.inspect-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 7px;
+}
+
+.inspect-sprite {
+  width: 34px;
+  height: 34px;
+  object-fit: contain;
+  flex-shrink: 0;
+  background: rgba(255, 255, 255, 0.06);
+  border-radius: 8px;
+  padding: 3px;
+}
+
+.inspect-title-wrap {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+}
+
+.inspect-title-wrap strong {
+  font-size: 13px;
+  color: #fef3c7;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.inspect-title-wrap span {
+  font-size: 10.5px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.inspect-x {
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  background: rgba(255, 255, 255, 0.07);
+  color: var(--text);
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.inspect-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px 8px;
+  margin-bottom: 6px;
+  padding: 6px 7px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.05);
+  font-size: 11px;
+  color: #e7ddd0;
+}
+
+.inspect-stats b {
+  color: var(--amber);
+}
+
+.inspect-role {
+  font-size: 11px;
+  color: var(--muted);
+  margin-bottom: 8px;
+  line-height: 1.35;
+}
+
+.inspect-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.inspect-btn-danger {
+  width: 100%;
+  min-height: 34px;
+  padding: 5px 10px;
+  border: none;
+  border-radius: 8px;
+  background: url("../assets/core/btn_red.png") center / 100% 100% no-repeat;
+  color: #fff1f2;
+  font-size: 12px;
+  font-weight: 800;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.65);
+  cursor: pointer;
+}
+
+.inspect-btn-danger:active {
+  transform: scale(0.96);
+}
+
+.result-tip {
+  margin: -6px 0 14px;
+  padding: 7px 10px;
+  border-radius: 8px;
+  background: rgba(245, 158, 11, 0.12);
+  border: 1px solid rgba(245, 158, 11, 0.3);
+  color: #fde68a;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.result-card.result-victory {
+  border-color: #22c55e;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7), 0 0 28px rgba(34, 197, 94, 0.25);
+}
+
+.result-card.result-defeat {
+  border-color: #ef4444;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7), 0 0 28px rgba(239, 68, 68, 0.25);
+}
+
+.overlay-screen:not(.hidden) .panel-card {
+  animation: popIn 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.panel-card {
+  touch-action: pan-y;
+}
+
+@keyframes popIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes toastSlide {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -8px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
+@keyframes coachPulse {
+  from {
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(245, 158, 11, 0.22);
+  }
+  to {
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5), 0 0 0 4px rgba(245, 158, 11, 0.42);
+  }
+}
+
+@keyframes dangerPulse {
+  from {
+    box-shadow: 0 0 4px rgba(239, 68, 68, 0.3);
+  }
+  to {
+    box-shadow: 0 0 14px rgba(239, 68, 68, 0.85);
+  }
 }
 
 /* --- Bottom Parts Dock --- */
@@ -713,9 +975,16 @@ h2 {
     font-size: 12px;
   }
   .icon-btn {
-    width: 34px;
-    height: 34px;
+    width: 36px;
+    height: 36px;
     padding: 5px;
+  }
+  .coach-banner {
+    bottom: 98px;
+    padding: 5px 8px 5px 10px;
+  }
+  .coach-text {
+    font-size: 11px;
   }
   .dock-cards {
     gap: 5px;
@@ -764,14 +1033,25 @@ h2 {
     padding: 3px 8px;
   }
   .icon-btn {
-    width: 32px;
-    height: 32px;
-    padding: 4px;
+    width: 34px;
+    height: 34px;
+    padding: 5px;
   }
   .banner-toast {
     top: 42px;
     font-size: 12px;
     padding: 4px 12px;
+  }
+  .coach-banner {
+    bottom: 52px;
+    padding: 4px 8px 4px 10px;
+  }
+  .coach-text {
+    font-size: 11px;
+  }
+  .inspect-card {
+    padding: 8px 9px;
+    width: min(236px, calc(100vw - 16px));
   }
   .parts-dock {
     padding: 3px 8px;

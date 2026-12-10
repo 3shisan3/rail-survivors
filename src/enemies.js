@@ -1,6 +1,6 @@
 // src/enemies.js — 近战冲撞 / 远程射击 / 飞行单位 / 段末首领生成与 AI
 
-import { ENEMY_ARCHETYPES, TRACK_Y, WORLD_H, WORLD_W } from './config.js';
+import { ENEMY_ARCHETYPES, MAX_PROJECTILES, TRACK_Y, WORLD_H, WORLD_W } from './config.js';
 import { getNearestCarPoint } from './train.js';
 import { sound } from './audio.js';
 
@@ -11,10 +11,17 @@ export function spawnEnemy(state, type, flankOverride = null) {
   if (!def) return null;
 
   const flank = flankOverride || (Math.random() < 0.5 ? 'north' : 'south');
-  const spawnX = 160 + Math.random() * (WORLD_W - 220);
+  const spawnX = 150 + Math.random() * (WORLD_W - 220);
   const spawnY = flank === 'north' ? -28 : WORLD_H + 28;
   const seg = state.segment;
   const hp = Math.round(def.hp * (seg ? seg.hpScale : 1));
+
+  // 触发边缘来向警示脉冲
+  if (flank === 'north') {
+    state.flankAlertNorth = Math.max(state.flankAlertNorth || 0, def.kind === 'boss' ? 3.5 : 1.1);
+  } else {
+    state.flankAlertSouth = Math.max(state.flankAlertSouth || 0, def.kind === 'boss' ? 3.5 : 1.1);
+  }
 
   const enemy = {
     id: enemySeq++,
@@ -70,13 +77,15 @@ export function updateEnemies(state, dt) {
     const nearest = getNearestCarPoint(train, e.x, e.y);
     const dx = nearest.x - e.x;
     const dy = nearest.y - e.y;
-    const dist = Math.hypot(dx, dy) || 1;
+    const distSq = dx * dx + dy * dy;
+    const dist = Math.sqrt(distSq) || 1;
 
     if (e.kind === 'melee') {
       // 近战冲撞：直扑最近车厢侧壁并撞击
       if (dist > e.radius + 8) {
-        e.x += (dx / dist) * e.speed * dt;
-        e.y += (dy / dist) * e.speed * dt;
+        const inv = (e.speed * dt) / dist;
+        e.x += dx * inv;
+        e.y += dy * inv;
       } else if (e.timer <= 0) {
         state.damageTrain(e.damage, nearest.x, nearest.y);
         e.timer = e.attackCd;
@@ -107,8 +116,9 @@ export function updateEnemies(state, dt) {
       const weave = Math.cos(e.animTime * 4.4 + e.weavePhase) * 65;
       const desiredDist = e.rangedFlyer ? 120 : e.radius + 8;
       if (dist > desiredDist) {
-        e.x += ((dx / dist) * e.speed + weave) * dt;
-        e.y += (dy / dist) * e.speed * dt;
+        const inv = (e.speed * dt) / dist;
+        e.x += dx * inv + weave * dt;
+        e.y += dy * inv;
       } else if (e.timer <= 0) {
         if (e.rangedFlyer) {
           fireEnemyShot(state, e, nearest.x, nearest.y);
@@ -120,7 +130,8 @@ export function updateEnemies(state, dt) {
     }
 
     // 限制在合理战场边界内
-    e.x = Math.max(36, Math.min(WORLD_W - 36, e.x));
+    if (e.x < 36) e.x = 36;
+    else if (e.x > WORLD_W - 36) e.x = WORLD_W - 36;
   }
 
   // 更新敌方炮弹
@@ -146,9 +157,11 @@ export function updateEnemies(state, dt) {
 }
 
 function fireEnemyShot(state, e, tx, ty) {
+  if (state.projectiles.length >= MAX_PROJECTILES) return;
   const baseAngle = Math.atan2(ty - e.y, tx - e.x);
   const shots = e.kind === 'boss' ? [-0.14, 0.14] : [0];
   for (const off of shots) {
+    if (state.projectiles.length >= MAX_PROJECTILES) break;
     const a = baseAngle + off;
     state.projectiles.push({
       fromEnemy: true,
@@ -162,5 +175,5 @@ function fireEnemyShot(state, e, tx, ty) {
       life: 2.6,
     });
   }
-  sound.play('enemy_shoot', 0.22, 110);
+  sound.play('enemy_shoot', 0.2, 110);
 }

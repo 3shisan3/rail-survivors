@@ -65,12 +65,36 @@
       </div>
     </header>
 
-    <!-- 战场上方轻提示条（来向警报 / 首次建造引导） -->
+    <!-- 战场上方轻提示条（来向警报 / 波次播报） -->
     <div id="bannerToast" class="banner-toast hidden" role="status" aria-live="polite"></div>
+
+    <!-- 实时新手引导条（首次开局 3 步交互指引，随时可关闭） -->
+    <aside id="coachBanner" class="coach-banner hidden" aria-label="新手建造引导">
+      <img src="./assets/core/icon_wrench.png" alt="" class="coach-icon">
+      <span id="coachText" class="coach-text">引导 1/3：拖动底部零件到下排空炮位，封锁南翼来敌</span>
+      <button id="btnSkipCoach" class="coach-close" type="button" aria-label="关闭引导">跳过</button>
+    </aside>
+
+    <!-- 长按 / 右键查看炮台属性浮卡（支持快捷拆除回收） -->
+    <aside id="inspectCard" class="inspect-card hidden" role="dialog" aria-label="炮台详情">
+      <div class="inspect-head">
+        <img id="inspectIcon" src="./assets/core/turret_rapid.png" alt="" class="inspect-sprite">
+        <div class="inspect-title-wrap">
+          <strong id="inspectTitle">速射机炮 Lv.1</strong>
+          <span id="inspectSub">中段平车 · 北翼射界</span>
+        </div>
+        <button id="btnCloseInspect" class="inspect-x" type="button" aria-label="关闭详情">×</button>
+      </div>
+      <div id="inspectStats" class="inspect-stats"></div>
+      <p id="inspectRole" class="inspect-role">高速点杀 · 防空伤害 +30%</p>
+      <div class="inspect-actions">
+        <button id="btnDismantle" class="inspect-btn-danger" type="button">拆除回收 (+1 零件)</button>
+      </div>
+    </aside>
 
     <!-- 底部零件托盘（对局中显示，支持直接拖到车顶或点选后点炮位） -->
     <footer id="partsDock" class="parts-dock hidden">
-      <div class="dock-hint" id="dockHint">拖动零件到车顶格即时拼装 · 同类叠加升级 · 拖动炮台可换位</div>
+      <div class="dock-hint" id="dockHint">拖零件上车顶拼炮台 · 同类叠升 · 长按炮台查属性 · 双击炮台拆除回收</div>
       <div class="dock-cards" id="dockCards">
         <button class="part-card" data-part="rapid" type="button" aria-label="速射机炮零件">
           <img src="./assets/core/crate_rapid.png" alt="速射零件" class="part-sprite">
@@ -113,7 +137,7 @@
         <div class="title-row">
           <img src="./assets/core/train_engine.png" alt="废土机车" class="hero-sprite">
           <div>
-            <span class="ver-badge" id="versionTag">v0.2.0 · B轨独立版</span>
+            <span class="ver-badge" id="versionTag">v0.3.0 · B轨独立版</span>
             <h1>废土列车</h1>
             <p class="subtitle">铁轨狂飙 · 车顶即建即战</p>
           </div>
@@ -188,11 +212,11 @@
           </li>
           <li>
             <img src="./assets/core/turret_aoe.png" alt="">
-            <div><strong>同类叠升与应急焊修</strong>：将相同零件拖到已有炮台上可立即强化至 Lv.2 / Lv.3；绿色焊修件拖到车厢立即恢复 +35 车体耐久。</div>
+            <div><strong>叠升、换防、长按与双击拆除</strong>：同类零件拖到已有炮台上强化至 Lv.2 / Lv.3；按住已有炮台拖至空位换防；<strong>长按（或右键）炮台查看属性与射界</strong>；<strong>双击炮台拆除并返还零件</strong>。绿色焊修件拖到车厢恢复 +35 耐久。</div>
           </li>
           <li>
             <img src="./assets/core/icon_warning.png" alt="">
-            <div><strong>胜负判定</strong>：守住车体耐久 > 0 并撑过每段 5 波进攻（含段末首领战）即通关；耐久归零则列车损毁，可一键重开。快捷键：1-4 选零件、P 暂停、M 静音。</div>
+            <div><strong>胜负与快捷键</strong>：守住耐久 > 0 并撑过每段 5 波（含首领战）即通关；耐久归零可一键重开。快捷键：<code>1-4</code> 选零件、<code>P/Esc</code> 暂停或取消、<code>M</code> 静音、<code>R</code> 结算重开、<code>Del</code> 拆除选中炮台。</div>
           </li>
         </ul>
         <div class="btn-row">
@@ -251,6 +275,8 @@
             <strong id="resHull">0%</strong>
           </div>
         </div>
+
+        <p id="resultTip" class="result-tip hidden"></p>
 
         <div class="btn-row">
           <button id="btnNextSegment" class="game-btn btn-success hidden" type="button">

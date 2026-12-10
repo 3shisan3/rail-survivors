@@ -1,6 +1,6 @@
-// src/turrets.js — 炮台拼装、叠升、射界索敌、自动开火与弹幕结算
+// src/turrets.js — 炮台拼装、叠升、射界索敌、自动开火与高性能弹幕结算
 
-import { TURRET_DEFS } from './config.js';
+import { MAX_PROJECTILES, TURRET_DEFS } from './config.js';
 import { isPointInSlotArc } from './train.js';
 import { sound } from './audio.js';
 
@@ -12,6 +12,7 @@ export function createTurret(type, side) {
     cooldown: 0.15,
     recoil: 0,
     muzzleFlash: 0,
+    buildAnim: 0,
   };
 }
 
@@ -32,27 +33,36 @@ export function getTurretStats(slot, turret) {
 
 export function updateTurrets(state, dt) {
   const { train, enemies, projectiles } = state;
+  const enemyLen = enemies.length;
 
-  for (const slot of train.slots) {
+  for (let sIdx = 0; sIdx < train.slots.length; sIdx++) {
+    const slot = train.slots[sIdx];
     const t = slot.turret;
     if (!t) continue;
 
     if (t.recoil > 0) t.recoil = Math.max(0, t.recoil - dt * 18);
     if (t.muzzleFlash > 0) t.muzzleFlash = Math.max(0, t.muzzleFlash - dt);
+    if (t.buildAnim > 0) t.buildAnim = Math.max(0, t.buildAnim - dt * 3.8);
     if (t.cooldown > 0) t.cooldown -= dt;
 
+    if (enemyLen === 0) continue;
+
     const stats = getTurretStats(slot, t);
+    const rangeSq = stats.range * stats.range;
     let target = null;
     let bestScore = -Infinity;
 
-    for (const e of enemies) {
+    for (let i = 0; i < enemyLen; i++) {
+      const e = enemies[i];
       if (e.dead) continue;
-      const dist = Math.hypot(e.x - slot.x, e.y - slot.y);
-      if (dist > stats.range) continue;
+      const dx = e.x - slot.x;
+      const dy = e.y - slot.y;
+      const distSq = dx * dx + dy * dy;
+      if (distSq > rangeSq) continue;
       if (!isPointInSlotArc(slot, e.x, e.y)) continue;
 
       // 优先打离列车更近的目标；速射机炮偏爱防空，范围炮偏爱重甲/首领
-      let prio = -dist;
+      let prio = -Math.sqrt(distSq);
       if (t.type === 'rapid' && e.kind === 'flyer') prio += 70;
       if (t.type === 'aoe' && (e.kind === 'ranged' || e.kind === 'boss')) prio += 55;
       if (prio > bestScore) {
@@ -74,7 +84,7 @@ export function updateTurrets(state, dt) {
     }
   }
 
-  // 更新玩家炮弹
+  // 更新玩家炮弹（平方距离碰撞检测，减少 sqrt 开销）
   for (let i = projectiles.length - 1; i >= 0; i--) {
     const p = projectiles[i];
     if (p.fromEnemy) continue;
@@ -92,9 +102,14 @@ export function updateTurrets(state, dt) {
     }
 
     let hitEnemy = null;
-    for (const e of enemies) {
+    const pr = p.radius;
+    for (let j = 0; j < enemies.length; j++) {
+      const e = enemies[j];
       if (e.dead) continue;
-      if (Math.hypot(e.x - p.x, e.y - p.y) <= e.radius + p.radius) {
+      const dx = e.x - p.x;
+      const dy = e.y - p.y;
+      const rr = e.radius + pr;
+      if (dx * dx + dy * dy <= rr * rr) {
         hitEnemy = e;
         break;
       }
@@ -104,10 +119,11 @@ export function updateTurrets(state, dt) {
       if (p.splashRadius > 0) {
         triggerSplash(state, p.x, p.y, p.splashRadius, p.damage, p.color);
       } else {
-        const dmg = p.antiAirBonus && hitEnemy.kind === 'flyer' ? p.damage * p.antiAirBonus : p.damage;
-        state.damageEnemy(hitEnemy, dmg, p.knockback, p.vx, p.vy);
-        state.spawnParticles(p.x, p.y, p.color, 5, 95);
-        sound.play('hit', 0.22, 65);
+        const isAntiAir = p.antiAirBonus > 1 && hitEnemy.kind === 'flyer';
+        const dmg = isAntiAir ? p.damage * p.antiAirBonus : p.damage;
+        state.damageEnemy(hitEnemy, dmg, p.knockback, p.vx, p.vy, isAntiAir);
+        state.spawnParticles(p.x, p.y, p.color, 4, 95);
+        sound.play('hit', 0.2, 65);
       }
       projectiles.splice(i, 1);
     }
@@ -121,6 +137,7 @@ function fireTurret(state, slot, t, stats, angle) {
   const muzzleY = slot.y + Math.sin(angle) * 18;
 
   for (let i = 0; i < count; i++) {
+    if (state.projectiles.length >= MAX_PROJECTILES) break;
     const offset =
       count === 1
         ? (Math.random() - 0.5) * def.spread
@@ -142,28 +159,27 @@ function fireTurret(state, slot, t, stats, angle) {
     });
   }
 
-  sound.play(def.sfx, t.type === 'aoe' ? 0.38 : 0.25, t.type === 'rapid' ? 80 : 120);
+  sound.play(def.sfx, t.type === 'aoe' ? 0.36 : 0.24, t.type === 'rapid' ? 85 : 120);
 }
 
 function triggerSplash(state, x, y, radius, damage, color) {
-  state.shockwaves.push({
-    x,
-    y,
-    maxRadius: radius,
-    radius: 10,
-    alpha: 0.9,
-    color,
-  });
-  state.spawnParticles(x, y, '#fb923c', 16, 170);
-  state.shake = Math.max(state.shake, 4.5);
-  sound.play('explode_small', 0.36, 95);
+  state.spawnShockwave(x, y, radius, color);
+  state.spawnParticles(x, y, '#fb923c', 12, 165);
+  state.shake = Math.max(state.shake, 4.2);
+  sound.play('explode_small', 0.34, 95);
 
-  for (const e of state.enemies) {
+  const enemies = state.enemies;
+  for (let i = 0; i < enemies.length; i++) {
+    const e = enemies[i];
     if (e.dead) continue;
-    const d = Math.hypot(e.x - x, e.y - y);
-    if (d <= radius + e.radius) {
-      const falloff = 1 - Math.min(0.45, (d / (radius + e.radius)) * 0.45);
-      state.damageEnemy(e, damage * falloff, 16, e.x - x, e.y - y);
+    const dx = e.x - x;
+    const dy = e.y - y;
+    const maxD = radius + e.radius;
+    const dSq = dx * dx + dy * dy;
+    if (dSq <= maxD * maxD) {
+      const d = Math.sqrt(dSq);
+      const falloff = 1 - Math.min(0.45, (d / maxD) * 0.45);
+      state.damageEnemy(e, damage * falloff, 16, dx, dy, false);
     }
   }
 }

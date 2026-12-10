@@ -8,6 +8,7 @@ const DEFAULT_SAVE = {
   maxSegmentCleared: -1,
   muted: false,
   seenGuide: false,
+  coachDismissed: false,
 };
 
 export function loadSave() {
@@ -21,6 +22,7 @@ export function loadSave() {
       maxSegmentCleared: Number.isFinite(parsed.maxSegmentCleared) ? parsed.maxSegmentCleared : -1,
       muted: Boolean(parsed.muted),
       seenGuide: Boolean(parsed.seenGuide),
+      coachDismissed: Boolean(parsed.coachDismissed),
     };
   } catch {
     return { ...DEFAULT_SAVE };
