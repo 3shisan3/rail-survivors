@@ -1,16 +1,20 @@
 {
   "id": "rail-survivors",
   "name": "废土列车",
-  "version": "v0.2.0",
-  "phase": "P2",
-  "milestone": "完成 P0 可玩骨架与 P1 完整循环：3 个废土区段（荒原/隧道/雪原）5波+首领、车顶拖拽拼装炮台与南北射界约束、11套CC0真实素材分包懒加载、最高分持久化、暂停静音与首次引导",
+  "version": "v1.0.0",
+  "phase": "done",
+  "milestone": "完成 P2 打磨与移动端（390×844/844×390 全量触控拖拽/长按查看/双击拆除/防误触、同屏56-57敌60.0fps性能压测、3步实时交互引导与受击/击杀/建造/结算/失败动效、切后台/连点/快速重开/旋转/键鼠混用边界加固）与 P3 发布归档（v1.0.0对齐、完整README、3张宣传截图、线上200桌面与移动端回归通过）",
   "repo": "https://github.com/3shisan3/rail-survivors",
   "url": "https://3shisan3.github.io/rail-survivors/",
   "deploy_status": "ok",
-  "next_step": "P2 打磨与移动端：390×844/844×390 全量触控完整打通一局、同屏 ≥50 敌人 45fps 性能压测、新手引导与视觉反馈动效强化、切后台/连点/快速重开/键鼠混用边界加固",
+  "next_step": "已归档上线（v1.0.0）；按 10.2 进入 30 天维护周期，下次例行巡检 2027-01-09",
   "blocked": false,
   "blocked_reason": "",
-  "updated_at": "2026-12-10T00:55:30+08:00",
+  "updated_at": "2026-12-10T12:52:20+08:00",
   "workload": "L",
-  "lane_reason": "命中 0.0 第 3、4 条（实测运行时 1.02MB：素材 941KB/96文件 + 源码 127KB/17文件，按 core/segment1/segment2/segment3/audio 分包懒加载）"
+  "lane_reason": "命中 0.0 第 3、4 条（实测运行时 1.06MB：素材 941KB/96文件 + 源码 175KB/17文件，按 core/segment1/segment2/segment3/audio 分包懒加载）",
+  "maintenance": {
+    "last_check": "2026-12-10",
+    "next_review": "2027-01-09"
+  }
 }
